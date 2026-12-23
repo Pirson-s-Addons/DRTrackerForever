@@ -173,11 +173,12 @@ end
 function ns.CreateOptions()
     local db = ns.db
 
-    local general = NewPage(L.SHOW_HEADER, { "showTarget", "showFocus", "showPlayer" })
+    local general = NewPage(L.SHOW_HEADER, { "showTarget", "showFocus", "showPlayer", "showPlates" })
     general:Checkbox("showTarget", L.SHOW_TARGET, L.SHOW_TARGET_TOOLTIP, -81)
     general:Checkbox("showFocus", L.SHOW_FOCUS, L.SHOW_FOCUS_TOOLTIP, -111)
     general:Checkbox("showPlayer", L.SHOW_PLAYER, L.SHOW_PLAYER_TOOLTIP, -141)
-    general:Finish(-176)
+    general:Checkbox("showPlates", L.SHOW_PLATES, L.SHOW_PLATES_TOOLTIP, -171)
+    general:Finish(-206)
 
     local track = NewPage(L.TRACK_HEADER, { "npcs", "group", "resetTime" })
     track:Checkbox("npcs", L.NPCS, L.NPCS_TOOLTIP, -81)

@@ -27,6 +27,9 @@ WoW Forever hides the combat log from addons and its own DR system is switched o
 counted from **your casts and your group's**, the misses and immunities the game reports, and the
 effects the game lets addons see (all of them out of combat).
 
+It can also show small icons above the nameplate of every enemy you have crowd controlled (off by
+default, in the options).
+
 ## Commands
 
 - `/drf` — settings

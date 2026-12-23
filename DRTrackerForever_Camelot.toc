@@ -1,5 +1,5 @@
-## Interface: 16001
-## Version: 1.05
+## Interface: 16001, 16002
+## Version: 1.06
 ## Author: Pirson
 ## IconTexture: Interface\AddOns\DRTrackerForever\img\logo_drf
 ## Title: |cffd597ffDR Tracker Forever|r

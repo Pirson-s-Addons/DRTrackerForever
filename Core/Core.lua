@@ -6,7 +6,7 @@ local L = ns.L
 -- ==========================================
 
 local DEFAULTS = {
-    showTarget = true, showFocus = true, showPlayer = true,
+    showTarget = true, showFocus = true, showPlayer = true, showPlates = false,
     npcs = false, group = true, resetTime = 18,
     locked = true, size = 30, showText = true, grow = "RIGHT",
 }

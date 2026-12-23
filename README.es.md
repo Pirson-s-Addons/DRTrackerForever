@@ -27,6 +27,9 @@ WoW Forever oculta el registro de combate a los addons y su propio sistema de DR
 el DR se cuenta con **tus lanzamientos y los de tu grupo**, los fallos e inmunidades que da el juego y
 los efectos que el juego deja ver (fuera de combate, todos).
 
+También puede mostrar iconos pequeños encima de la placa de cada enemigo al que hayas controlado
+(apagado por defecto, en las opciones).
+
 ## Comandos
 
 - `/drf` — opciones

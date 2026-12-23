@@ -198,12 +198,68 @@ local function UpdateBar(bar, now)
     end
 end
 
+-- ==========================================
+-- PLACAS DE ENEMIGOS
+-- ==========================================
+-- El DR ya se guarda por enemigo (ns.UnitKey): aqui solo se pinta tambien en su placa.
+local PLATE_SIZE = 18
+local plateBars, plateUnits = {}, {} -- [placa] = fila; [unidad] = fila que la ensena ahora
+
+local function LayoutIcons(bar, size, step, point, dx, dy)
+    bar.size, bar.step, bar.vertical = size, step, dy ~= 0
+    for i, icon in ipairs(bar.icons) do
+        icon:SetSize(size, size)
+        icon:ClearAllPoints()
+        icon:SetPoint(point, bar, point, (i - 1) * step * dx, (i - 1) * step * dy)
+    end
+end
+
+local function OnPlateAdded(unit)
+    local plate = C_NamePlate.GetNamePlateForUnit(unit)
+    if not plate or (plate.IsForbidden and plate:IsForbidden()) then return end
+    local bar = plateBars[plate]
+    if not bar then
+        bar = CreateFrame("Frame", nil, plate)
+        bar.option, bar.fit, bar.icons = "showPlates", true, {}
+        bar:SetPoint("BOTTOM", plate, "TOP", 0, TEXT_GAP + 4)
+        for i = 1, MAX_ICONS do bar.icons[i] = CreateIcon(bar) end
+        LayoutIcons(bar, PLATE_SIZE, PLATE_SIZE + GAP, "LEFT", 1, 0)
+        plateBars[plate] = bar
+    end
+    bar.unit = unit
+    plateUnits[unit] = bar
+end
+
+local function UpdatePlates(now)
+    for unit, bar in pairs(plateUnits) do
+        bar:SetShown(ns.db.showPlates)
+        if ns.db.showPlates then UpdateBar(bar, now) end
+    end
+end
+
+local function WatchPlates()
+    local frame = CreateFrame("Frame")
+    frame:RegisterEvent("NAME_PLATE_UNIT_ADDED")
+    frame:RegisterEvent("NAME_PLATE_UNIT_REMOVED")
+    frame:SetScript("OnEvent", function(_, event, unit)
+        if plateUnits[unit] then
+            plateUnits[unit]:Hide()
+            plateUnits[unit] = nil
+        end
+        if event == "NAME_PLATE_UNIT_ADDED" then
+            OnPlateAdded(unit)
+            UpdatePlates(GetTime())
+        end
+    end)
+end
+
 function ns.Refresh()
     if not ns.tracker then return end
     local now = GetTime()
     -- La muestra de edicion vuelve a empezar cuando acaban sus espirales
     if not ns.editStart or now - ns.editStart >= 18 then ns.editStart = now end
     for _, bar in ipairs(bars) do UpdateBar(bar, now) end
+    UpdatePlates(now)
 end
 
 -- Tamano, posicion y si se ve cada fila (al cambiar una opcion)
@@ -213,12 +269,7 @@ function ns.ApplyDisplay()
     local point, dx, dy = grow[1], grow[2], grow[3]
     local step = size + (dy == 0 and GAP or GAP + TEXT_GAP)
     for _, bar in ipairs(bars) do
-        bar.size, bar.step, bar.vertical = size, step, dy ~= 0
-        for i, icon in ipairs(bar.icons) do
-            icon:SetSize(size, size)
-            icon:ClearAllPoints()
-            icon:SetPoint(point, bar, point, (i - 1) * step * dx, (i - 1) * step * dy)
-        end
+        LayoutIcons(bar, size, step, point, dx, dy)
         local unlocked = not ns.db.locked
         bar:EnableMouse(unlocked)
         bar.background:SetShown(unlocked)
@@ -288,6 +339,7 @@ function ns.CreateDisplay()
     tint:SetAllPoints()
     tint:SetColorTexture(0.77, 0.5, 0.95, 0.15)
     refreshOverlay = ns.CreateAnchorDots(overlay, function() return ns.editing end)
+    WatchPlates()
     ns.ApplyDisplay()
     -- Quita los iconos al reiniciarse el DR (y ve cambios de objetivo del grupo)
     C_Timer.NewTicker(0.25, ns.Refresh)
